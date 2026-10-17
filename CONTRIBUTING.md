@@ -1,186 +1,93 @@
-# Contribuindo com o projeto
+# Padrões de Contribuição do Projeto
 
-Este projeto é utilizado na disciplina de Gestão da Qualidade de Software.
+## 1. Objetivo
 
-As alterações devem ser realizadas de forma incremental e verificável, preservando o funcionamento do sistema durante sua evolução.
+Este documento define os padrões de qualidade para o desenvolvimento e a manutenção do projeto Cadastro de Pessoas, utilizado na disciplina de Gestão da Qualidade de Software.
 
-## Preparação do ambiente
+As alterações devem preservar o funcionamento do sistema, melhorar a legibilidade do código e facilitar sua manutenção.
 
-Após clonar o repositório:
+## 2. Padrões de nomenclatura
 
-```bash
-git clone https://github.com/julianolamb/gqs-cadastro-pessoas.git
-cd gqs-cadastro-pessoas
+- Classes devem utilizar `PascalCase`, como `CadastroPessoas` e `Pessoa`.
+- Funções, métodos, variáveis e parâmetros devem utilizar `snake_case`, como `buscar_por_nome` e `novo_email`.
+- Constantes devem utilizar letras maiúsculas e separação por sublinhado, como `IDADE_MINIMA`.
+- Os nomes devem ser claros e representar a finalidade dos elementos.
+
+## 3. Organização e legibilidade
+
+- Cada função ou método deve possuir uma responsabilidade clara.
+- O código deve utilizar indentação consistente de quatro espaços.
+- As linhas devem possuir, preferencialmente, no máximo 100 caracteres.
+- Funções e métodos públicos devem possuir docstrings que expliquem sua finalidade.
+- Deve-se evitar duplicação de código e manter a organização dos módulos.
+- Entradas inválidas devem ser tratadas adequadamente.
+
+## 4. Análise estática com Pylint
+
+O Pylint é utilizado para verificar problemas de qualidade, nomenclatura, legibilidade e possíveis erros no código.
+
+Para executar a análise no projeto, utilize:
+
+```cmd
+.venv\Scripts\python.exe -m pylint --rcfile=.pylintrc src
 ```
 
-Instale as ferramentas utilizadas no projeto:
+Os problemas identificados devem ser analisados e corrigidos sempre que necessário. Avisos não devem ser desativados apenas para obter uma pontuação maior; qualquer exceção deve possuir justificativa técnica.
 
-```bash
-pip install pylint radon pre-commit
+A meta é obter uma avaliação de 10,00/10 sem ocultar problemas relevantes.
+
+## 5. Testes e verificação
+
+Antes de registrar alterações, devem ser executados os testes automatizados:
+
+```cmd
+.venv\Scripts\python.exe -m pytest -q
 ```
 
-Ative o hook do pre-commit:
+Também devem ser executadas as verificações configuradas no pre-commit:
 
-```bash
-pre-commit install
+```cmd
+.venv\Scripts\pre-commit.exe run --all-files
 ```
 
-O comando `pre-commit install` deve ser executado em cada novo clone do repositório, pois o hook é instalado localmente no diretório `.git`.
+O programa deve continuar funcionando após as alterações.
 
-O arquivo `.pre-commit-config.yaml` faz parte do projeto e é versionado pelo Git. Portanto, ele é obtido normalmente ao realizar o clone.
+## 6. Organização dos commits
 
-## Antes de iniciar uma alteração
+Os commits devem ser pequenos, objetivos e relacionados a uma única finalidade.
 
-Atualize a branch principal:
+São utilizados os seguintes prefixos:
 
-```bash
-git switch main
-git pull
-```
-
-Verifique o estado do repositório:
-
-```bash
-git status
-```
-
-A árvore de trabalho deve estar limpa antes de iniciar uma nova alteração.
-
-## Trabalhando com branches
-
-Alterações relevantes devem ser realizadas em uma branch própria.
-
-Exemplo:
-
-```bash
-git switch -c refactor/orientacao-objetos
-```
-
-A branch permite desenvolver e verificar uma alteração sem modificar diretamente a versão estável disponível em `main`.
-
-## Durante o desenvolvimento
-
-Faça alterações pequenas e relacionadas a um único objetivo.
-
-Após cada etapa:
-
-1. execute o programa;
-2. verifique se o comportamento esperado foi preservado;
-3. confira os arquivos modificados;
-4. registre a alteração em um commit.
-
-Para executar o programa:
-
-```bash
-python src/main.py
-```
-
-Para verificar as alterações:
-
-```bash
-git status
-git diff
-```
-
-## Análise estática
-
-O projeto utiliza Pylint para análise estática.
-
-A análise pode ser executada manualmente com:
-
-```bash
-pylint src
-```
-
-O projeto também utiliza `pre-commit`. O hook configurado é executado automaticamente durante a realização dos commits.
-
-Se a verificação falhar, o commit não será realizado. Os problemas apontados devem ser analisados e corrigidos antes de uma nova tentativa.
-
-Também é possível executar manualmente todos os hooks configurados:
-
-```bash
-pre-commit run --all-files
-```
-
-## Métricas
-
-A complexidade ciclomática pode ser analisada com Radon:
-
-```bash
-radon cc src -s
-```
-
-Os resultados devem ser interpretados considerando a responsabilidade e o contexto de cada função ou método.
-
-## Commits
-
-Antes de realizar um commit, verifique as alterações:
-
-```bash
-git status
-git diff
-```
-
-Adicione somente os arquivos relacionados à alteração:
-
-```bash
-git add <arquivos>
-```
-
-Os commits devem representar alterações pequenas e verificáveis, com mensagens que indiquem claramente o objetivo da mudança.
+- `chore:` para configurações e tarefas de manutenção;
+- `refactor:` para melhorias na organização interna do código sem alterar seu comportamento esperado;
+- `test:` para testes automatizados;
+- `docs:` para documentação;
+- `fix:` para correções de defeitos.
 
 Exemplos:
 
 ```text
-refactor: reorganiza estrutura do projeto
-refactor: cria classe Pessoa
-refactor: encapsula operacoes em CadastroPessoas
-refactor: separa interface da aplicacao
+chore: define padrões de qualidade do projeto
+refactor: adequa código aos padrões definidos pelo pylint
+test: adiciona testes automatizados
 docs: atualiza orientacoes de contribuicao
-style: corrige apontamentos do pylint
 ```
 
-Depois do commit, o histórico pode ser consultado com:
+Antes de cada commit, deve-se conferir o estado do repositório e revisar as alterações:
 
-```bash
-git log --oneline
-```
-
-Para inspecionar as alterações registradas em um commit específico:
-
-```bash
-git show <hash>
-```
-
-## Arquivos que não devem ser versionados
-
-Arquivos temporários ou gerados automaticamente pelas ferramentas não devem ser adicionados ao repositório.
-
-O arquivo `.gitignore` define arquivos e diretórios que devem ser ignorados pelo Git.
-
-Exemplos:
-
-```text
-__pycache__/
-*.pyc
-```
-
-## Antes de integrar uma alteração
-
-Antes de realizar o merge, execute o programa e as verificações previstas:
-
-```bash
-python src/main.py
-pylint src
-radon cc src -s
+```cmd
 git status
+git diff
 ```
 
-Confirme que:
+## 7. Processo de contribuição
 
-- o comportamento esperado foi preservado;
-- não existem problemas de análise estática que precisem ser corrigidos;
-- as métricas foram verificadas quando pertinentes;
-- não existem alterações pendentes no repositório.
+1. Verificar o estado atual do repositório.
+2. Realizar alterações pequenas e relacionadas ao objetivo definido.
+3. Executar o Pylint e os testes automatizados.
+4. Corrigir os problemas encontrados.
+5. Revisar os arquivos modificados.
+6. Registrar as alterações em commits com mensagens claras.
+7. Conferir o histórico e a autoria dos commits.
 
-Somente depois dessas verificações a alteração deve ser integrada à branch principal.
+Esses padrões devem ser aplicados durante o desenvolvimento para manter a consistência, a confiabilidade e a facilidade de manutenção do projeto.
