@@ -2,6 +2,7 @@
 """Interface principal do sistema de cadastro."""
 
 from src.cadastro import CadastroPessoas
+from src.repositorio_pessoas_mysql import RepositorioPessoasMySQL
 
 
 def exibir_menu():
@@ -89,7 +90,7 @@ def listar_pessoas(cadastro):
 
 def executar():
     """Controla a execucao do sistema."""
-    cadastro = CadastroPessoas()
+    cadastro = CadastroPessoas(RepositorioPessoasMySQL())
 
     operacoes = {
         "1": cadastrar_pessoa,
