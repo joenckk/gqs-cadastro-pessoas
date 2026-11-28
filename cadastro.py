@@ -5,6 +5,7 @@ pessoas = []
 
 
 def exibir_menu():
+    """Exibe as opcoes disponiveis no sistema."""
     print("\n=========================")
     print(" CADASTRO DE PESSOAS")
     print("=========================")
@@ -16,6 +17,7 @@ def exibir_menu():
 
 
 def ler_dados():
+    """Le e valida os dados informados pelo usuario."""
     nome = input("Nome: ").strip()
 
     try:
@@ -38,12 +40,14 @@ def ler_dados():
 
 
 def avaliar_pessoa(pessoa):
+    """Classifica a pessoa de acordo com sua idade."""
     if pessoa["idade"] >= 18:
         return "Maior de idade"
     return "Menor de idade"
 
 
 def exibir_pessoa(pessoa):
+    """Exibe os dados da pessoa cadastrada."""
     print("Nome:", pessoa["nome"])
     print("Idade:", pessoa["idade"])
     print("E-mail:", pessoa["email"])
@@ -51,6 +55,7 @@ def exibir_pessoa(pessoa):
 
 
 def cadastrar_pessoa():
+    """Adiciona uma nova pessoa ao cadastro."""
     pessoa = ler_dados()
 
     if pessoa is not None:
@@ -60,6 +65,7 @@ def cadastrar_pessoa():
 
 
 def buscar_pessoa(nome):
+    """Busca uma pessoa pelo nome informado."""
     for pessoa in pessoas:
         if pessoa["nome"].lower() == nome.lower():
             return pessoa
@@ -68,6 +74,7 @@ def buscar_pessoa(nome):
 
 
 def consultar_pessoa():
+    """Consulta e apresenta os dados de uma pessoa."""
     nome = input("Nome para consultar: ").strip()
     pessoa = buscar_pessoa(nome)
 
@@ -78,6 +85,7 @@ def consultar_pessoa():
 
 
 def alterar_pessoa():
+    """Atualiza os dados de uma pessoa cadastrada."""
     nome = input("Nome para alterar: ").strip()
     pessoa = buscar_pessoa(nome)
 
@@ -97,6 +105,7 @@ def alterar_pessoa():
 
 
 def listar_pessoas():
+    """Lista todas as pessoas cadastradas."""
     if not pessoas:
         print("Nenhuma pessoa cadastrada.")
 
@@ -108,6 +117,7 @@ def listar_pessoas():
 
 
 def executar():
+    """Controla a execucao do menu principal."""
     while True:
         exibir_menu()
 
