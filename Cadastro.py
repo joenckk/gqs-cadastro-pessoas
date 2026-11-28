@@ -1,21 +1,10 @@
-# Sistema de Cadastro de Pessoas - versao 2
-# novos requisitos: menu, consulta, alteracao e listagem
- 
-nome1 = ""
-idade1 = 0
-email1 = ""
-nome2 = ""
-idade2 = 0
-email2 = ""
-nome3 = ""
-idade3 = 0
-email3 = ""
- 
-qtd = 0
+# Sistema de Cadastro de Pessoas
+
+pessoas = []
 op = 0
- 
+
 while op != 5:
-    print("=========================")
+    print("\n=========================")
     print(" CADASTRO DE PESSOAS")
     print("=========================")
     print("1 - Cadastrar pessoa")
@@ -23,128 +12,118 @@ while op != 5:
     print("3 - Alterar pessoa")
     print("4 - Listar pessoas")
     print("5 - Sair")
-    op = int(input("Escolha uma opcao: "))
- 
+
+    try:
+        op = int(input("Escolha uma opcao: "))
+    except ValueError:
+        print("Digite uma opcao valida.")
+        continue
+
     if op == 1:
-        if qtd == 3:
-            print("Cadastro cheio")
+        nome = input("Nome: ").strip()
+
+        try:
+            idade = int(input("Idade: "))
+        except ValueError:
+            print("Idade invalida.")
+            continue
+
+        email = input("E-mail: ").strip()
+
+        if not nome or idade < 0 or not email:
+            print("Dados invalidos.")
+            continue
+
+        pessoa = {
+            "nome": nome,
+            "idade": idade,
+            "email": email
+        }
+
+        pessoas.append(pessoa)
+
+        print("Pessoa cadastrada!")
+        print("Nome:", nome)
+        print("Idade:", idade)
+        print("E-mail:", email)
+
+        if idade >= 18:
+            print("Situacao: Maior de idade")
         else:
-            n = input("Nome: ")
-            i = int(input("Idade: "))
-            e = input("E-mail: ")
-            if qtd == 0:
-                nome1 = n
-                idade1 = i
-                email1 = e
-            elif qtd == 1:
-                nome2 = n
-                idade2 = i
-                email2 = e
-            else:
-                nome3 = n
-                idade3 = i
-                email3 = e
-            qtd = qtd + 1
-            print("Pessoa cadastrada!")
-            print("Nome: " + n)
-            print("Idade: " + str(i))
-            print("E-mail: " + e)
-            if i >= 18:
-                print("Situacao: Maior de idade")
-            else:
-                print("Situacao: Menor de idade") 
+            print("Situacao: Menor de idade")
+
     elif op == 2:
-        b = input("Nome para consultar: ")
-        achou = 0
-        if qtd >= 1 and b == nome1:
-            achou = 1
-            print("Nome: " + nome1)
-            print("Idade: " + str(idade1))
-            print("E-mail: " + email1)
-            if idade1 >= 18:
-                print("Situacao: Maior de idade")
-            else:
-                print("Situacao: Menor de idade")
-        if qtd >= 2 and b == nome2:
-            achou = 1
-            print("Nome: " + nome2)
-            print("Idade: " + str(idade2))
-            print("E-mail: " + email2)
-        if qtd >= 3 and b == nome3:
-            achou = 1
-            print("Nome: " + nome3)
-            print("Idade: " + str(idade3))
-            print("E-mail: " + email3)
-        if achou == 0:
-            print("Nao encontrado") 
+        busca = input("Nome para consultar: ").strip()
+        achou = False
+
+        for pessoa in pessoas:
+            if pessoa["nome"].lower() == busca.lower():
+                achou = True
+                print("Nome:", pessoa["nome"])
+                print("Idade:", pessoa["idade"])
+                print("E-mail:", pessoa["email"])
+
+                if pessoa["idade"] >= 18:
+                    print("Situacao: Maior de idade")
+                else:
+                    print("Situacao: Menor de idade")
+
+        if not achou:
+            print("Nao encontrado.")
+
     elif op == 3:
-        b = input("Nome para alterar: ")
-        achou = 0
-        if b == nome1:
-            achou = 1
-            print("Dados atuais:")
-            print("Nome: " + nome1)
-            print("Idade: " + str(idade1))
-            print("E-mail: " + email1)
-            n = input("Novo nome: ")
-            i = int(input("Nova idade: "))
-            e = input("Novo e-mail: ")
-            nome1 = n
-            idade1 = i
-            if e != "":
-                email1 = e
-            print("Alterado!")
-        elif b == nome2:
-            achou = 1
-            print("Dados atuais:")
-            print("Nome: " + nome2)
-            print("Idade: " + str(idade2))
-            print("E-mail: " + email2)
-            n = input("Novo nome: ")
-            i = int(input("Nova idade: "))
-            e = input("Novo e-mail: ")
-            nome2 = n
-            idade2 = i
-            email2 = e
-            print("Alterado!")
-        elif b == nome3:
-            achou = 1
-            print("Dados atuais:")
-            print("Nome: " + nome3)
-            print("Idade: " + str(idade3))
-            print("E-mail: " + email3)
-            n = input("Novo nome: ")
-            i = int(input("Nova idade: "))
-            e = input("Novo e-mail: ")
-            nome3 = n
-            idade3 = i
-            email3 = e
-            print("Alterado!")
-        if achou == 0:
-            print("Nao encontrado") 
+        busca = input("Nome para alterar: ").strip()
+        achou = False
+
+        for pessoa in pessoas:
+            if pessoa["nome"].lower() == busca.lower():
+                achou = True
+
+                print("Dados atuais:")
+                print("Nome:", pessoa["nome"])
+                print("Idade:", pessoa["idade"])
+                print("E-mail:", pessoa["email"])
+
+                nome = input("Novo nome: ").strip()
+
+                try:
+                    idade = int(input("Nova idade: "))
+                except ValueError:
+                    print("Idade invalida.")
+                    break
+
+                email = input("Novo e-mail: ").strip()
+
+                if not nome or idade < 0 or not email:
+                    print("Dados invalidos.")
+                    break
+
+                pessoa["nome"] = nome
+                pessoa["idade"] = idade
+                pessoa["email"] = email
+
+                print("Pessoa alterada!")
+                break
+
+        if not achou:
+            print("Nao encontrado.")
+
     elif op == 4:
-        if qtd == 0:
-            print("Nenhuma pessoa cadastrada")
-        if qtd >= 1:
-            print("Nome: " + nome1)
-            print("Idade: " + str(idade1))
-            print("E-mail: " + email1)
+        if not pessoas:
+            print("Nenhuma pessoa cadastrada.")
+
+        for pessoa in pessoas:
+            print("Nome:", pessoa["nome"])
+            print("Idade:", pessoa["idade"])
+            print("E-mail:", pessoa["email"])
             print("-------------------------")
-        if qtd >= 2:
-            print("Nome: " + nome2)
-            print("Idade: " + str(idade2))
-            print("E-mail: " + email2)
-            print("-------------------------")
-        if qtd >= 3:
-            print("Nome: " + nome3)
-            print("Idade: " + str(idade3))
-            print("E-mail: " + email3)
-            print("-------------------------")
-        print("Total: " + str(qtd)) 
+
+        print("Total:", len(pessoas))
+
     elif op == 5:
         print("Saindo...")
- 
+
     else:
-        print("Opcao invalida")
- 
+        print("Opcao invalida.")
+
 print("Fim do programa")
