@@ -223,3 +223,40 @@ https://github.com/joenckk/gqs-cadastro-pessoas-final
 
 A reconstrucao foi realizada em 28/11/2026, sem alterar
 retroativamente as datas dos commits anteriores.
+
+
+## Resultados atualizados de qualidade
+
+| Indicador | Resultado |
+| --- | --- |
+| Pylint | 10.00/10 |
+| PyTest | 42 testes aprovados |
+| RADON - complexidade media | A (2.0) |
+| RADON - blocos analisados | 43 |
+| RADON - manutenibilidade | Todos os modulos classificados como A |
+| Pre-commit | Pylint e PyTest aprovados |
+
+### Melhorias adicionais
+
+- Testes unitarios especificos da classe Pessoa.
+- Exibicao dos dados atuais antes da alteracao.
+- Selecao entre repositorio em memoria e MySQL.
+- Tratamento de rollback nas transacoes MySQL.
+- Comparacao historica das metricas de qualidade.
+
+### Execucao em memoria
+
+    $env:USAR_MYSQL = "0"
+    python -m src.main
+
+### Execucao com MySQL
+
+    $env:USAR_MYSQL = "1"
+    python -m src.main
+
+A execucao com MySQL exige a configuracao das
+variaveis de ambiente e do banco de dados.
+
+As metricas historicas estao disponiveis em
+documentos/metricas-radon.txt.
+
