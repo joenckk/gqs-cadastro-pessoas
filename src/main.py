@@ -1,7 +1,10 @@
 
 """Interface principal do sistema de cadastro."""
 
+import os
+
 from src.cadastro import CadastroPessoas
+from src.repositorio_pessoas_memoria import RepositorioPessoasMemoria
 from src.repositorio_pessoas_mysql import RepositorioPessoasMySQL
 
 
@@ -69,8 +72,12 @@ def alterar_pessoa(cadastro):
 
     try:
         print("Informe os novos dados:")
-        cadastro.alterar(nome, *ler_dados())
-        print("Pessoa alterada!")
+        dados = ler_dados()
+        if cadastro.alterar(nome, *dados):
+            print("Pessoa alterada!")
+            exibir_pessoa(cadastro.buscar(dados[0]))
+        else:
+            print("Nao foi possivel alterar a pessoa.")
     except ValueError as erro:
         print("Dados invalidos:", erro)
 
@@ -137,9 +144,15 @@ def analisar_pessoa(cadastro):
         analisar_contato(pessoa.idade, pessoa.email)
 
 
+def criar_repositorio():
+    """Seleciona a implementacao do repositorio."""
+    if os.getenv("USAR_MYSQL", "1") == "1":
+        return RepositorioPessoasMySQL()
+    return RepositorioPessoasMemoria()
+
 def executar():
     """Controla a execucao do sistema."""
-    cadastro = CadastroPessoas(RepositorioPessoasMySQL())
+    cadastro = CadastroPessoas(criar_repositorio())
 
     operacoes = {
         "1": cadastrar_pessoa,
