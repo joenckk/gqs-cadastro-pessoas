@@ -14,7 +14,8 @@ def exibir_menu():
     print("2 - Consultar pessoa")
     print("3 - Alterar pessoa")
     print("4 - Listar pessoas")
-    print("5 - Sair")
+    print("5 - Avaliar cadastro")
+    print("6 - Sair")
 
 
 def ler_dados():
@@ -88,6 +89,54 @@ def listar_pessoas(cadastro):
     print("Total:", len(pessoas))
 
 
+
+def analisar_faixa_etaria(idade):
+    """Analisa a faixa etaria."""
+    if idade < 12:
+        print("Faixa etaria: crianca")
+    elif idade < 18:
+        print("Faixa etaria: adolescente")
+    elif idade < 60:
+        print("Faixa etaria: adulto")
+    else:
+        print("Faixa etaria: idoso")
+
+
+def analisar_contato(idade, email):
+    """Analisa as informacoes de contato."""
+    if idade >= 18 and "@" in email:
+        print("Contato: completo")
+    elif idade >= 18:
+        print("Contato: e-mail invalido")
+    else:
+        print("Contato: menor de idade")
+
+
+def analisar_email(email):
+    """Analisa o provedor de e-mail."""
+    if "@" not in email:
+        print("E-mail invalido")
+    elif email.endswith("@gmail.com"):
+        print("Provedor: Gmail")
+    elif email.endswith("@outlook.com"):
+        print("Provedor: Outlook")
+    else:
+        print("Provedor: outro")
+
+
+def analisar_pessoa(cadastro):
+    """Analisa os dados de uma pessoa."""
+    nome = input("Nome para analisar: ")
+    pessoa = cadastro.buscar(nome)
+
+    if pessoa is None:
+        print("Pessoa nao encontrada")
+    else:
+        analisar_faixa_etaria(pessoa.idade)
+        analisar_email(pessoa.email)
+        analisar_contato(pessoa.idade, pessoa.email)
+
+
 def executar():
     """Controla a execucao do sistema."""
     cadastro = CadastroPessoas(RepositorioPessoasMySQL())
@@ -96,14 +145,15 @@ def executar():
         "1": cadastrar_pessoa,
         "2": consultar_pessoa,
         "3": alterar_pessoa,
-        "4": listar_pessoas
+        "4": listar_pessoas,
+        "5": analisar_pessoa
     }
 
     while True:
         exibir_menu()
         opcao = input("Escolha uma opcao: ").strip()
 
-        if opcao == "5":
+        if opcao == "6":
             print("Saindo...")
             break
 
