@@ -1,25 +1,33 @@
-"""Classe pessoa"""
+
+"""Representacao de uma pessoa cadastrada."""
+
+from dataclasses import dataclass
+
+
+@dataclass
 class Pessoa:
-    """definição da classe"""
-    def __init__(self, nome, idade, email):    
-        self.__nome = nome
-        self.__idade = idade
-        self.__email = email
+    """Armazena os dados de uma pessoa."""
 
-    def getNome(self):
-        return self.__nome
+    nome: str
+    idade: int
+    email: str
 
-    def getIdade(self):
-        return self.__idade
+    def __post_init__(self):
+        """Valida os dados da pessoa."""
+        self.nome = self.nome.strip()
+        self.email = self.email.strip()
 
-    def getEmail(self):
-        return self.__email
+        if not self.nome:
+            raise ValueError("Nome obrigatorio.")
 
-    def setNome(self, nome):
-        self.__nome = nome
+        if self.idade < 0:
+            raise ValueError("Idade invalida.")
 
-    def setIdade(self, idade):
-        self.__idade = idade
+        if not self.email:
+            raise ValueError("E-mail obrigatorio.")
 
-    def setEmail(self, email):
-        self.__email = email
+    def avaliar(self):
+        """Classifica a pessoa de acordo com sua idade."""
+        if self.idade >= 18:
+            return "Maior de idade"
+        return "Menor de idade"

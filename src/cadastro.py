@@ -1,43 +1,38 @@
 
 """Gerenciamento do cadastro de pessoas."""
 
-from typing import List, Optional
-
-from pessoa import Pessoa
-from repositorio_pessoas import RepositorioPessoas
-from repositorio_pessoas_memoria import RepositorioPessoasMemoria
+from src.pessoa import Pessoa
+from src.repositorio_pessoas_memoria import RepositorioPessoasMemoria
 
 
 class CadastroPessoas:
-    """Gerencia o cadastro usando um repositorio."""
+    """Gerencia as operacoes de cadastro."""
 
-    def __init__(
-        self,
-        repositorio: Optional[RepositorioPessoas] = None,
-    ) -> None:
-        if repositorio is None:
-            repositorio = RepositorioPessoasMemoria()
-        self.__repositorio = repositorio
+    def __init__(self, repositorio=None):
+        self._repositorio = (
+            repositorio
+            if repositorio is not None
+            else RepositorioPessoasMemoria()
+        )
 
     def cadastrar(self, nome, idade, email):
-        """Cadastra uma pessoa."""
+        """Cadastra uma nova pessoa."""
         pessoa = Pessoa(nome, idade, email)
-        self.__repositorio.cadastrar(pessoa)
+        self._repositorio.adicionar(pessoa)
         return pessoa
 
-    def buscarPorNome(self, nome):
+    def buscar(self, nome):
         """Busca uma pessoa pelo nome."""
-        return self.__repositorio.buscar(nome)
+        return self._repositorio.buscar(nome)
 
-    def listar(self) -> List[Pessoa]:
-        """Lista as pessoas cadastradas."""
-        return self.__repositorio.listar()
+    def alterar(self, nome, novo_nome, idade, email):
+        """Altera os dados de uma pessoa existente."""
+        if self.buscar(nome) is None:
+            return False
 
-    def alterar(self, nome, novo_nome, nova_idade, novo_email):
-        """Altera os dados de uma pessoa cadastrada."""
-        nova_pessoa = Pessoa(novo_nome, nova_idade, novo_email)
+        pessoa = Pessoa(novo_nome, idade, email)
+        return self._repositorio.atualizar(nome, pessoa)
 
-        if self.__repositorio.alterar(nome, nova_pessoa):
-            return nova_pessoa
-
-        return None
+    def listar(self):
+        """Retorna as pessoas cadastradas."""
+        return self._repositorio.listar()

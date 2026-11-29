@@ -1,13 +1,13 @@
 
-"""Programa para cadastro de pessoas com persistencia em MySQL."""
+"""Interface principal do sistema de cadastro."""
 
-from cadastro import CadastroPessoas
-from repositorio_pessoas_mysql import RepositorioPessoasMySQL
+from src.cadastro import CadastroPessoas
+from src.repositorio_pessoas_mysql import RepositorioPessoasMySQL
 
 
 def exibir_menu():
-    """Exibe o menu principal."""
-    print("=========================")
+    """Exibe as opcoes do sistema."""
+    print("\n=========================")
     print(" CADASTRO DE PESSOAS")
     print("=========================")
     print("1 - Cadastrar pessoa")
@@ -16,85 +16,78 @@ def exibir_menu():
     print("4 - Listar pessoas")
     print("5 - Avaliar cadastro")
     print("6 - Sair")
-    return int(input("Escolha uma opcao: "))
 
 
-def cadastrar_pessoa(cadastro):
-    """Cadastra uma nova pessoa."""
-    nome = input("Informe o nome: ")
-    idade = int(input("Informe a idade: "))
-    email = input("Informe o email: ")
-
-    cadastro.cadastrar(nome, idade, email)
-    print("Pessoa cadastrada com sucesso!")
-
-    if idade >= 18:
-        print("Situacao: Maior de idade")
-    else:
-        print("Situacao: Menor de idade")
+def ler_dados():
+    """Le os dados informados pelo usuario."""
+    nome = input("Nome: ").strip()
+    idade = int(input("Idade: "))
+    email = input("E-mail: ").strip()
+    return nome, idade, email
 
 
 def exibir_pessoa(pessoa):
     """Exibe os dados de uma pessoa."""
-    print("Nome: " + pessoa.getNome())
-    print("Idade: " + str(pessoa.getIdade()))
-    print("E-mail: " + pessoa.getEmail())
+    print("Nome:", pessoa.nome)
+    print("Idade:", pessoa.idade)
+    print("E-mail:", pessoa.email)
+    print("Situacao:", pessoa.avaliar())
 
-    if pessoa.getIdade() >= 18:
-        print("Situacao: Maior de idade")
-    else:
-        print("Situacao: Menor de idade")
+
+def cadastrar_pessoa(cadastro):
+    """Realiza o cadastro pela interface."""
+    try:
+        pessoa = cadastro.cadastrar(*ler_dados())
+        print("Pessoa cadastrada!")
+        exibir_pessoa(pessoa)
+    except ValueError as erro:
+        print("Dados invalidos:", erro)
 
 
 def consultar_pessoa(cadastro):
-    """Consulta uma pessoa pelo nome."""
-    procurado = input("Nome para consultar: ")
-    pessoa = cadastro.buscarPorNome(procurado)
+    """Consulta uma pessoa cadastrada."""
+    nome = input("Nome para consultar: ")
+    pessoa = cadastro.buscar(nome)
 
     if pessoa is None:
-        print("Nao encontrado")
+        print("Nao encontrado.")
     else:
         exibir_pessoa(pessoa)
 
 
 def alterar_pessoa(cadastro):
-    """Altera os dados de uma pessoa."""
-    procurado = input("Nome para alterar: ")
-    pessoa = cadastro.buscarPorNome(procurado)
+    """Altera uma pessoa cadastrada."""
+    nome = input("Nome para alterar: ")
+    pessoa = cadastro.buscar(nome)
 
     if pessoa is None:
-        print("Nao encontrado")
-    else:
-        novo_nome = input("Novo nome: ")
-        nova_idade = int(input("Nova idade: "))
-        novo_email = input("Novo e-mail: ")
+        print("Nao encontrado.")
+        return
 
-        pessoa_alterada = cadastro.alterar(
-            procurado,
-            novo_nome,
-            nova_idade,
-            novo_email
-        )
+    print("Dados atuais:")
+    exibir_pessoa(pessoa)
 
-        if pessoa_alterada is not None:
-            print("Pessoa alterada com sucesso!")
-            exibir_pessoa(pessoa_alterada)
-        else:
-            print("Nao foi possivel alterar a pessoa.")
+    try:
+        print("Informe os novos dados:")
+        cadastro.alterar(nome, *ler_dados())
+        print("Pessoa alterada!")
+    except ValueError as erro:
+        print("Dados invalidos:", erro)
 
 
 def listar_pessoas(cadastro):
-    """Lista todas as pessoas cadastradas."""
+    """Lista as pessoas cadastradas."""
     pessoas = cadastro.listar()
 
-    if len(pessoas) == 0:
-        print("Nenhuma pessoa cadastrada")
+    if not pessoas:
+        print("Nenhuma pessoa cadastrada.")
 
     for pessoa in pessoas:
         exibir_pessoa(pessoa)
         print("-------------------------")
 
-    print("Total: " + str(len(pessoas)))
+    print("Total:", len(pessoas))
+
 
 
 def analisar_faixa_etaria(idade):
@@ -133,43 +126,43 @@ def analisar_email(email):
 
 def analisar_pessoa(cadastro):
     """Analisa os dados de uma pessoa."""
-    procurado = input("Nome para analisar: ")
-    pessoa = cadastro.buscarPorNome(procurado)
+    nome = input("Nome para analisar: ")
+    pessoa = cadastro.buscar(nome)
 
     if pessoa is None:
         print("Pessoa nao encontrada")
     else:
-        analisar_faixa_etaria(pessoa.getIdade())
-        analisar_email(pessoa.getEmail())
-        analisar_contato(
-            pessoa.getIdade(),
-            pessoa.getEmail()
-        )
+        analisar_faixa_etaria(pessoa.idade)
+        analisar_email(pessoa.email)
+        analisar_contato(pessoa.idade, pessoa.email)
 
 
 def executar():
-    """Executa o menu principal da aplicacao."""
-    repositorio = RepositorioPessoasMySQL()
-    cadastro = CadastroPessoas(repositorio)
-    op = 0
+    """Controla a execucao do sistema."""
+    cadastro = CadastroPessoas(RepositorioPessoasMySQL())
 
-    while op != 6:
-        op = exibir_menu()
+    operacoes = {
+        "1": cadastrar_pessoa,
+        "2": consultar_pessoa,
+        "3": alterar_pessoa,
+        "4": listar_pessoas,
+        "5": analisar_pessoa
+    }
 
-        if op == 1:
-            cadastrar_pessoa(cadastro)
-        elif op == 2:
-            consultar_pessoa(cadastro)
-        elif op == 3:
-            alterar_pessoa(cadastro)
-        elif op == 4:
-            listar_pessoas(cadastro)
-        elif op == 5:
-            analisar_pessoa(cadastro)
-        elif op == 6:
+    while True:
+        exibir_menu()
+        opcao = input("Escolha uma opcao: ").strip()
+
+        if opcao == "6":
             print("Saindo...")
+            break
+
+        operacao = operacoes.get(opcao)
+
+        if operacao is None:
+            print("Opcao invalida.")
         else:
-            print("Opcao invalida")
+            operacao(cadastro)
 
     print("Fim do programa")
 

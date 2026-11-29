@@ -1,59 +1,48 @@
+name: cadastro-final
 
 services:
   principal:
     image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: cadastro_pessoas
     command:
       - --server-id=1
       - --log-bin=mysql-bin
-      - --binlog-format=ROW
       - --gtid-mode=ON
       - --enforce-gtid-consistency=ON
-      - --skip-name-resolve=ON
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:3309:3306"
     volumes:
       - principal-data:/var/lib/mysql
     healthcheck:
-      test:
-        - CMD-SHELL
-        - mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent
-      interval: 5s
-      timeout: 3s
-      retries: 20
-      start_period: 20s
-    restart: unless-stopped
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   replica:
     image: mysql:8.4.13
-    command:
-      - --server-id=2
-      - --relay-log=relay-bin
-      - --relay-log-recovery=ON
-      - --log-bin=mysql-bin
-      - --log-replica-updates=ON
-      - --binlog-format=ROW
-      - --gtid-mode=ON
-      - --skip-name-resolve=ON
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command:
+      - --server-id=2
+      - --log-bin=mysql-bin
+      - --relay-log=relay-bin
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --read-only=ON
     ports:
-      - "127.0.0.1:3308:3306"
+      - "127.0.0.1:3310:3306"
     volumes:
       - replica-data:/var/lib/mysql
-    depends_on:
-      principal:
-        condition: service_healthy
     healthcheck:
-      test:
-        - CMD-SHELL
-        - mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent
-      interval: 5s
-      timeout: 3s
-      retries: 20
-      start_period: 20s
-    restart: unless-stopped
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
 volumes:
   principal-data:
