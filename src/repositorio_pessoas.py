@@ -1,27 +1,23 @@
-
-"""Define o contrato para o armazenamento de pessoas."""
+"""Contrato para os repositorios de pessoas."""
 
 from abc import ABC, abstractmethod
-from typing import List, Optional
-
-from pessoa import Pessoa
 
 
 class RepositorioPessoas(ABC):
-    """Contrato abstrato para repositorios de pessoas."""
+    """Define as operacoes de armazenamento."""
 
     @abstractmethod
-    def cadastrar(self, pessoa: Pessoa) -> None:
+    def adicionar(self, pessoa):
         """Armazena uma pessoa."""
 
     @abstractmethod
-    def buscar(self, nome: str) -> Optional[Pessoa]:
+    def buscar(self, nome):
         """Busca uma pessoa pelo nome."""
 
     @abstractmethod
-    def listar(self) -> List[Pessoa]:
-        """Retorna a lista de pessoas."""
+    def atualizar(self, nome, pessoa):
+        """Atualiza uma pessoa existente."""
 
     @abstractmethod
-    def alterar(self, nome: str, nova_pessoa: Pessoa) -> bool:
-        """Altera uma pessoa identificada pelo nome."""
+    def listar(self):
+        """Retorna todas as pessoas."""

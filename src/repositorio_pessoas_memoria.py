@@ -1,37 +1,33 @@
+"""Repositorio de pessoas em memoria."""
 
-"""Implementa o repositorio de pessoas em memoria."""
-
-from typing import List, Optional
-
-from pessoa import Pessoa
-from repositorio_pessoas import RepositorioPessoas
+from src.repositorio_pessoas import RepositorioPessoas
 
 
 class RepositorioPessoasMemoria(RepositorioPessoas):
-    """Armazena pessoas em uma lista na memoria."""
+    """Implementa o armazenamento em memoria."""
 
-    def __init__(self) -> None:
-        self.__pessoas: List[Pessoa] = []
+    def __init__(self):
+        self._pessoas = []
 
-    def cadastrar(self, pessoa: Pessoa) -> None:
-        """Adiciona uma pessoa ao repositorio."""
-        self.__pessoas.append(pessoa)
+    def adicionar(self, pessoa):
+        """Adiciona uma pessoa."""
+        self._pessoas.append(pessoa)
 
-    def buscar(self, nome: str) -> Optional[Pessoa]:
+    def buscar(self, nome):
         """Busca uma pessoa pelo nome."""
-        for pessoa in self.__pessoas:
-            if pessoa.getNome() == nome:
+        for pessoa in self._pessoas:
+            if pessoa.nome.lower() == nome.strip().lower():
                 return pessoa
         return None
 
-    def listar(self) -> List[Pessoa]:
-        """Retorna uma copia da lista de pessoas."""
-        return list(self.__pessoas)
-
-    def alterar(self, nome: str, nova_pessoa: Pessoa) -> bool:
-        """Substitui uma pessoa identificada pelo nome."""
-        for indice, pessoa in enumerate(self.__pessoas):
-            if pessoa.getNome() == nome:
-                self.__pessoas[indice] = nova_pessoa
+    def atualizar(self, nome, pessoa):
+        """Atualiza uma pessoa cadastrada."""
+        for indice, atual in enumerate(self._pessoas):
+            if atual.nome.lower() == nome.strip().lower():
+                self._pessoas[indice] = pessoa
                 return True
         return False
+
+    def listar(self):
+        """Retorna uma copia da lista de pessoas."""
+        return self._pessoas.copy()

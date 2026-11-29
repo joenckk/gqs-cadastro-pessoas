@@ -1,120 +1,19 @@
-# Cadastro de Pessoas — GQS
+# Cadastro de Pessoas
 
-Projeto desenvolvido na disciplina de **Gestão da Qualidade de Software**, utilizando Python, MySQL, Docker e GitHub.
+## Sobre o projeto
 
-O sistema permite cadastrar, consultar, alterar, listar e analisar os dados de pessoas. Os registros são armazenados em um banco de dados MySQL.
+Sistema desenvolvido para a disciplina de Gestao da Qualidade de Software (GQS), aplicando conceitos de refatoracao, qualidade de codigo, testes automatizados, orientacao a objetos, controle de versao e persistencia de dados.
 
-## Tecnologias utilizadas
+## Codigo-base
 
-- Python
-- MySQL 8.4
-- Docker Compose
-- Pytest
-- Pylint
-- Pre-commit
-- Git e GitHub
+Repositorio original do professor:
+https://github.com/julianolamb/gqs-cadastro-pessoas
 
-## Estrutura do projeto
+Commit inicial utilizado: 240d9b1.
 
-- `src/` — código-fonte da aplicação.
-- `src/main.py` — menu principal.
-- `src/cadastro.py` — regras de gerenciamento do cadastro.
-- `src/repositorio_pessoas_memoria.py` — armazenamento em memória.
-- `src/repositorio_pessoas_mysql.py` — persistência no MySQL.
-- `infra/compose.yaml` — configuração do MySQL principal e da réplica.
-- `tests/` — testes automatizados.
-- `requirements.txt` — dependências do Python.
-- `CONTRIBUTING.md` — orientações para contribuição.
+O projeto foi reconstruido incrementalmente a partir do codigo-base fornecido pelo professor.
 
-## Preparação do ambiente
-
-Clone o repositório:
-
-```powershell
-git clone https://github.com/joenckk/gqs-cadastro-pessoas.git
-cd gqs-cadastro-pessoas
-```
-
-Crie o ambiente virtual:
-
-```powershell
-python -m venv .venv
-```
-
-Ative o ambiente no Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Se o PowerShell bloquear a execução do script, libere-a somente para a sessão atual:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-Instale as dependências:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-## Banco de dados MySQL
-
-O projeto utiliza dois serviços no Docker Compose:
-
-- **Principal:** porta `3307`.
-- **Réplica:** porta `3308`.
-
-É necessário ter o Docker Desktop instalado e em execução.
-
-Para iniciar os serviços:
-
-```powershell
-docker compose -f infra/compose.yaml up -d
-```
-
-Para verificar o estado dos contêineres:
-
-```powershell
-docker compose -f infra/compose.yaml ps
-```
-
-Aguarde até os serviços aparecerem como `healthy`.
-
-O banco utilizado pela aplicação é `cadastro_pessoas`, com a tabela `pessoas`.
-
-## Configuração da conexão
-
-Antes de executar a aplicação, configure a variável de ambiente `MYSQL_PASSWORD` com a senha do MySQL definida no seu ambiente.
-
-No PowerShell:
-
-```powershell
-$env:MYSQL_PASSWORD = Read-Host "Digite a senha do MySQL"
-```
-
-Por segurança, **não coloque senhas diretamente no código, no README ou em commits**.
-
-A aplicação utiliza, por padrão:
-
-- Host: `127.0.0.1`
-- Porta: `3307`
-- Usuário: `root`
-- Banco: `cadastro_pessoas`
-
-Essas configurações podem ser ajustadas pelas variáveis de ambiente `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER` e `MYSQL_DATABASE`.
-
-## Execução do programa
-
-Com o ambiente virtual ativado, o Docker funcionando e a variável `MYSQL_PASSWORD` configurada, execute:
-
-```powershell
-python src/main.py
-```
-
-O menu permite:
+## Funcionalidades
 
 1. Cadastrar pessoa.
 2. Consultar pessoa.
@@ -123,87 +22,179 @@ O menu permite:
 5. Avaliar cadastro.
 6. Sair.
 
-## Testes automatizados
+A avaliacao identifica a faixa etaria, o provedor de e-mail e a situacao do contato.
 
-Execute os testes com:
+## Tecnologias
+
+- Python
+- Git e GitHub
+- Pylint
+- RADON
+- PyTest
+- Pre-commit
+- Orientacao a objetos
+- Padrao DAO
+- MySQL
+- Docker Compose
+
+## Estrutura do projeto
+
+- src/: codigo-fonte da aplicacao.
+- tests/: testes automatizados.
+- infra/: configuracao do MySQL e Docker Compose.
+- requirements.txt: dependencias.
+- .pylintrc: padroes de qualidade.
+- .pre-commit-config.yaml: verificacoes automatizadas.
+- CONTRIBUTING.md: orientacoes de contribuicao.
+
+## Configuracao do ambiente
+
+Requisitos: Python 3.14, Git e Docker Desktop.
 
 ```powershell
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pre_commit install
+```
+
+## Configuracao do MySQL
+
+```powershell
+Copy-Item infra/.env.example infra/.env
+notepad infra/.env
+```
+
+Defina uma senha privada para MYSQL_ROOT_PASSWORD.
+
+```powershell
+docker compose --env-file infra/.env -f infra/compose.yaml up -d
+docker compose --env-file infra/.env -f infra/compose.yaml ps
+```
+
+O servidor principal utiliza a porta 3309 e a replica utiliza a porta 3310.
+
+Os dados sao armazenados em volumes persistentes.
+
+## Replicacao MySQL
+
+Acesse o servidor principal:
+
+```powershell
+docker exec -it cadastro-final-principal-1 mysql -uroot -p
+```
+
+Informe a senha do MySQL.
+
+Execute:
+
+```sql
+CREATE USER 'repl'@'%' IDENTIFIED BY 'SENHA_REPLICACAO';
+GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
+FLUSH PRIVILEGES;
+SHOW BINARY LOG STATUS;
+exit;
+```
+
+Substitua SENHA_REPLICACAO por uma senha privada.
+
+Acesse a replica:
+
+```powershell
+docker exec -it cadastro-final-replica-1 mysql -uroot -p
+```
+
+Execute:
+
+```sql
+CHANGE REPLICATION SOURCE TO
+    SOURCE_HOST = 'principal',
+    SOURCE_PORT = 3306,
+    SOURCE_USER = 'repl',
+    SOURCE_PASSWORD = 'SENHA_REPLICACAO',
+    SOURCE_AUTO_POSITION = 1,
+    GET_SOURCE_PUBLIC_KEY = 1;
+
+START REPLICA;
+SHOW REPLICA STATUS\G
+```
+
+Utilize a mesma senha definida para o usuario de replicacao.
+
+## Executar a aplicacao
+
+```powershell
+$env:MYSQL_HOST = "127.0.0.1"
+$env:MYSQL_PORT = "3309"
+$env:MYSQL_USER = "root"
+$env:MYSQL_PASSWORD = Read-Host "Digite a senha do MySQL"
+```
+
+Informe a senha e depois execute:
+
+```powershell
+python -m src.main
+```
+
+## Arquitetura
+
+- Pessoa: representa e valida os dados.
+- CadastroPessoas: gerencia as operacoes do cadastro.
+- RepositorioPessoas: define o contrato de armazenamento.
+- RepositorioPessoasMemoria: implementa armazenamento em memoria.
+- RepositorioPessoasMySQL: implementa persistencia em MySQL.
+- Main: controla a interface do sistema.
+
+O padrao DAO separa as regras da aplicacao da tecnologia de armazenamento.
+
+## Ferramentas de qualidade
+
+```powershell
+python -m pylint src tests
 python -m pytest -v
+python -m radon cc src -a -s
+python -m radon mi src -s
+python -m pre_commit run --all-files
 ```
 
-Os testes verificam cadastro, busca e persistência da alteração em dois tipos de repositório.
+## Resultados obtidos
 
-## Qualidade do código
+| Indicador | Resultado |
+|---|---|
+| Pylint | 10.00/10 |
+| PyTest | 32 testes aprovados |
+| RADON | A |
+| Complexidade media | 1.95 |
+| Blocos analisados | 42 |
+| Manutenibilidade | A em todos os modulos |
+| Pre-commit | Aprovado |
 
-Execute o Pylint:
+## Validacao da persistencia
 
-```powershell
-pylint src tests
-```
+Os dados cadastrados e alterados permaneceram armazenados apos o encerramento e a reabertura da aplicacao.
 
-Para instalar os hooks locais do projeto:
+## Validacao da replicacao
 
-```powershell
-pre-commit install
-```
+| Indicador | Resultado |
+|---|---|
+| Replica_IO_Running | Yes |
+| Replica_SQL_Running | Yes |
+| Seconds_Behind_Source | 0 |
+| Last_IO_Errno | 0 |
+| Last_SQL_Errno | 0 |
+| Auto_Position | 1 |
 
-Os hooks configurados verificam o código antes dos commits.
+Os registros do banco principal foram consultados com sucesso na replica.
 
-## Colaboração e versionamento
+## Seguranca
 
-O desenvolvimento utiliza branches, commits e Pull Requests no GitHub.
+As credenciais sao configuradas localmente por variaveis de ambiente.
 
-A branch `base-gcs-01` reúne as alterações da atividade GCS-01.
+O arquivo .env nao deve ser versionado.
 
-As orientações para contribuir estão disponíveis em `CONTRIBUTING.md`.
+A infraestrutura destina-se ao ambiente didatico local e nao representa uma configuracao de producao.
 
-## Autoria
+## Contribuicoes
 
-**Isabella Vieira Joenck**
-Gestão da Qualidade de Software — UTFPR
-
-Repositório: https://github.com/joenckk/gqs-cadastro-pessoas
-
-## Análise de complexidade com RADON
-
-O projeto utiliza o RADON para analisar a complexidade ciclomática do código Python.
-
-Para executar a análise:
-
-`python -m radon cc src -a -s`
-
-Na análise realizada, o projeto apresentou complexidade média **A (1,86)**, indicando baixa complexidade ciclomática.
-
-## Verificação da replicação MySQL
-
-O projeto utiliza dois servidores MySQL:
-
-- **Principal:** porta 3307.
-- **Réplica:** porta 3308.
-
-Para acessar o servidor réplica:
-
-`docker exec -it infra-replica-1 mysql -uroot -p`
-
-Informe a senha configurada no ambiente.
-
-Dentro do MySQL, execute:
-
-`SHOW REPLICA STATUS\G`
-
-Verifique se:
-
-- `Replica_IO_Running: Yes`
-- `Replica_SQL_Running: Yes`
-- `Seconds_Behind_Source: 0`
-- `Last_Errno: 0`
-
-Para consultar os dados replicados:
-
-`SELECT * FROM cadastro_pessoas.pessoas;`
-
-Para sair do MySQL:
-
-`exit;`
-
-A replicação foi validada por meio do cadastro de uma pessoa no banco principal e da confirmação do mesmo registro no banco réplica.
+Consulte CONTRIBUTING.md para conhecer os padroes de desenvolvimento e colaboracao.

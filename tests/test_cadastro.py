@@ -1,105 +1,106 @@
-"""Testes das operacoes de cadastro."""
 
-import copy
+"""Testes automatizados do sistema de cadastro."""
 
 import pytest
 
-from cadastro import CadastroPessoas
-from pessoa import Pessoa
-from repositorio_pessoas_memoria import RepositorioPessoasMemoria
+from src.cadastro import CadastroPessoas
 
 
 def test_cadastrar_pessoa():
-    """Confere armazenamento e quantidade."""
+    """Verifica o cadastro de uma pessoa."""
     cadastro = CadastroPessoas()
-    cadastro.cadastrar("Ana", 20, "ana@example.com")
+    pessoa = cadastro.cadastrar("Ana", 22, "ana@email.com")
 
-    pessoas = cadastro.listar()
-
-    assert len(pessoas) == 1
-    assert pessoas[0].getNome() == "Ana"
-    assert pessoas[0].getIdade() == 20
-    assert pessoas[0].getEmail() == "ana@example.com"
-
-
-def test_buscar_por_nome():
-    """Encontra uma pessoa ja cadastrada."""
-    cadastro = CadastroPessoas()
-    cadastro.cadastrar("Ana", 20, "ana@example.com")
-
-    encontrada = cadastro.buscarPorNome("Ana")
-
-    assert encontrada is not None
-    assert encontrada.getNome() == "Ana"
-    assert encontrada.getIdade() == 20
-    assert encontrada.getEmail() == "ana@example.com"
-
-
-class RepositorioDeCopias(RepositorioPessoasMemoria):
-    """Devolve copias, simulando objetos reconstruidos."""
-
-    def buscar(self, nome):
-        """Retorna uma copia da pessoa encontrada."""
-        pessoa = super().buscar(nome)
-
-        if pessoa is None:
-            return None
-
-        return copy.copy(pessoa)
-
-
-@pytest.mark.parametrize(
-    "fabrica",
-    [RepositorioPessoasMemoria, RepositorioDeCopias]
-)
-def test_alterar_persiste(fabrica):
-    """Verifica se a alteracao fica salva no repositorio."""
-    repositorio = fabrica()
-    repositorio.cadastrar(
-        Pessoa("Ana Souza", 30, "ana@example.com")
-    )
-
-    cadastro = CadastroPessoas(repositorio)
-    cadastro.alterar(
-        "Ana Souza",
-        "Ana Souza",
-        31,
-        "ana.s@example.com"
-    )
-
-    pessoa = repositorio.buscar("Ana Souza")
-
-    assert pessoa is not None
-    assert pessoa.getIdade() == 31
-    assert pessoa.getEmail() == "ana.s@example.com"
-
-
-def test_buscar_pessoa_inexistente():
-    """Retorna None quando o nome nao esta cadastrado."""
-    cadastro = CadastroPessoas()
-    cadastro.cadastrar("Ana", 20, "ana@example.com")
-
-    assert cadastro.buscarPorNome("Carlos") is None
-
-
-def test_alterar_pessoa_inexistente():
-    """Garante que alterar registro inexistente retorna False e nao altera dados."""
-    cadastro = CadastroPessoas()
-    cadastro.cadastrar("Ana", 20, "ana@example.com")
-
-    resultado = cadastro.alterar("Carlos", "Carlos Silva", 25, "carlos@example.com")
-
-    assert not resultado
+    assert pessoa.nome == "Ana"
+    assert pessoa.idade == 22
+    assert pessoa.email == "ana@email.com"
     assert len(cadastro.listar()) == 1
 
 
-def test_listar_multiplas_pessoas():
-    """Confere a listagem de multiplos registros cadastrados."""
+def test_buscar_pessoa():
+    """Verifica a busca pelo nome."""
     cadastro = CadastroPessoas()
-    cadastro.cadastrar("Ana", 20, "ana@example.com")
-    cadastro.cadastrar("Bruno", 25, "bruno@example.com")
+    cadastro.cadastrar("Ana", 22, "ana@email.com")
 
-    pessoas = cadastro.listar()
+    pessoa = cadastro.buscar("ana")
 
-    assert len(pessoas) == 2
-    assert [p.getNome() for p in pessoas] == ["Ana", "Bruno"]
+    assert pessoa is not None
+    assert pessoa.nome == "Ana"
+
+
+def test_buscar_pessoa_inexistente():
+    """Verifica a busca por uma pessoa inexistente."""
+    cadastro = CadastroPessoas()
+
+    assert cadastro.buscar("Pedro") is None
+
+
+def test_alterar_pessoa():
+    """Verifica a alteracao dos dados."""
+    cadastro = CadastroPessoas()
+    cadastro.cadastrar("Ana", 22, "ana@email.com")
+
+    resultado = cadastro.alterar(
+        "Ana", "Ana Silva", 23, "ana@email.com"
+    )
+
+    assert resultado is True
+    assert cadastro.buscar("Ana Silva").idade == 23
+
+
+def test_alterar_pessoa_inexistente():
+    """Verifica uma alteracao inexistente."""
+    cadastro = CadastroPessoas()
+
+    assert cadastro.alterar(
+        "Pedro", "Pedro Silva", 20, "pedro@email.com"
+    ) is False
+
+
+def test_listar_pessoas():
+    """Verifica a listagem de pessoas."""
+    cadastro = CadastroPessoas()
+    cadastro.cadastrar("Ana", 22, "ana@email.com")
+    cadastro.cadastrar("Pedro", 15, "pedro@email.com")
+
+    assert len(cadastro.listar()) == 2
+
+
+def test_idade_invalida():
+    """Verifica a rejeicao de idade negativa."""
+    cadastro = CadastroPessoas()
+
+    with pytest.raises(ValueError):
+        cadastro.cadastrar("Ana", -1, "ana@email.com")
+
+
+def test_nome_invalido():
+    """Verifica a rejeicao de nome vazio."""
+    cadastro = CadastroPessoas()
+
+    with pytest.raises(ValueError):
+        cadastro.cadastrar("", 22, "ana@email.com")
+
+
+def test_email_invalido():
+    """Verifica a rejeicao de e-mail vazio."""
+    cadastro = CadastroPessoas()
+
+    with pytest.raises(ValueError):
+        cadastro.cadastrar("Ana", 22, "")
+
+
+def test_maior_de_idade():
+    """Verifica a classificacao de maioridade."""
+    cadastro = CadastroPessoas()
+    pessoa = cadastro.cadastrar("Ana", 18, "ana@email.com")
+
+    assert pessoa.avaliar() == "Maior de idade"
+
+
+def test_menor_de_idade():
+    """Verifica a classificacao de menoridade."""
+    cadastro = CadastroPessoas()
+    pessoa = cadastro.cadastrar("Pedro", 17, "pedro@email.com")
+
+    assert pessoa.avaliar() == "Menor de idade"
