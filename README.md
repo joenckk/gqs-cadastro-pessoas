@@ -163,7 +163,7 @@ python -m pre_commit run --all-files
 | Indicador | Resultado |
 |---|---|
 | Pylint | 10.00/10 |
-| PyTest | 32 testes aprovados |
+| PyTest | 45 testes aprovados |
 | RADON | A |
 | Complexidade media | 1.95 |
 | Blocos analisados | 42 |
@@ -230,7 +230,7 @@ retroativamente as datas dos commits anteriores.
 | Indicador | Resultado |
 | --- | --- |
 | Pylint | 10.00/10 |
-| PyTest | 42 testes aprovados |
+| PyTest | 45 testes aprovados |
 | RADON - complexidade media | A (2.0) |
 | RADON - blocos analisados | 43 |
 | RADON - manutenibilidade | Todos os modulos classificados como A |
@@ -259,4 +259,3 @@ variaveis de ambiente e do banco de dados.
 
 As metricas historicas estao disponiveis em
 documentos/metricas-radon.txt.
-
