@@ -97,3 +97,31 @@ Nao versionar senhas, arquivos .env, ambientes virtuais ou backups privados.
 O Pull Request deve descrever as alteracoes e apresentar os resultados das verificacoes de qualidade.
 
 A integracao deve ocorrer apos revisao e aprovacao.
+
+
+## Preparacao do ambiente de desenvolvimento
+
+Antes de iniciar uma contribuicao, consulte o README.md.
+
+No Windows, execute:
+
+    python -m venv .venv
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+    python -m pre_commit install
+
+Para executar a aplicacao em memoria:
+
+    $env:USAR_MYSQL = "0"
+    python -m src.main
+
+Para utilizar o MySQL, siga as instrucoes de configuracao
+do Docker e das variaveis de ambiente no README.md.
+
+Os casos de teste devem ser registrados em
+documentos/casos-de-teste.md.
+
+O acesso a metodos protegidos nos testes de transacao
+e intencional e restrito ao arquivo de testes correspondente.
+As verificacoes gerais do Pylint permanecem ativas.
