@@ -45,3 +45,10 @@ def test_email_vazio(email):
     """Rejeita e-mails vazios."""
     with pytest.raises(ValueError):
         Pessoa("Ana", 23, email)
+
+
+def test_alterar_idade():
+    """Verifica a alteracao direta da idade."""
+    pessoa = Pessoa("Ana", 20, "ana@email.com")
+    pessoa.idade = 21
+    assert pessoa.idade == 21
