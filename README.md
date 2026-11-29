@@ -198,3 +198,28 @@ A infraestrutura destina-se ao ambiente didatico local e nao representa uma conf
 ## Contribuicoes
 
 Consulte CONTRIBUTING.md para conhecer os padroes de desenvolvimento e colaboracao.
+
+## Historico de desenvolvimento
+
+Este repositorio preserva as atividades realizadas durante
+o semestre e integra a versao final reconstruida do projeto.
+
+A integracao manteve os commits originais, suas datas,
+autorias e evidencias de colaboracao.
+
+### Colaboracao
+
+- Pull Request #1: separacao do armazenamento de pessoas.
+  https://github.com/joenckk/gqs-cadastro-pessoas/pull/1
+
+- Pull Request #6: ampliacao dos testes automatizados.
+  https://github.com/joenckk/gqs-cadastro-pessoas/pull/6
+
+As contribuicoes foram revisadas, aprovadas e integradas.
+
+### Repositorio da reconstrucao
+
+https://github.com/joenckk/gqs-cadastro-pessoas-final
+
+A reconstrucao foi realizada em 28/11/2026, sem alterar
+retroativamente as datas dos commits anteriores.
