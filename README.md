@@ -62,7 +62,7 @@ python -m pre_commit install
 ## Configuracao do MySQL
 
 ```powershell
-Copy-Item infra/.env.example infra/.env
+if (-not (Test-Path infra/.env)) { Copy-Item infra/.env.example infra/.env }
 notepad infra/.env
 ```
 
@@ -125,6 +125,7 @@ Utilize a mesma senha definida para o usuario de replicacao.
 ## Executar a aplicacao
 
 ```powershell
+$env:USAR_MYSQL = "1"
 $env:MYSQL_HOST = "127.0.0.1"
 $env:MYSQL_PORT = "3309"
 $env:MYSQL_USER = "root"
@@ -165,8 +166,8 @@ python -m pre_commit run --all-files
 | Pylint | 10.00/10 |
 | PyTest | 45 testes aprovados |
 | RADON | A |
-| Complexidade media | 1.95 |
-| Blocos analisados | 42 |
+| Complexidade media | 2.0 |
+| Blocos analisados | 43 |
 | Manutenibilidade | A em todos os modulos |
 | Pre-commit | Aprovado |
 
@@ -259,3 +260,24 @@ variaveis de ambiente e do banco de dados.
 
 As metricas historicas estao disponiveis em
 documentos/metricas-radon.txt.
+
+
+## Documentacao tecnica
+
+- [Checklist de inspecao](documentos/checklist-inspecao.md)
+- [Casos de teste](documentos/casos-de-teste.md)
+- [Metricas historicas](documentos/metricas-radon.txt)
+- [Comparacao da funcionalidade de analise](documentos/metricas-analise.txt)
+
+## Validacao da infraestrutura
+
+O container principal foi recriado com preservacao
+do volume e dos registros cadastrados.
+
+A aplicacao continuou funcionando apos a recriacao.
+A replica restabeleceu automaticamente sua conexao,
+apresentando atraso de zero segundos e ausencia de erros.
+
+Os testes automatizados de commit e rollback utilizam
+objetos simulados, enquanto a persistencia e a replicacao
+foram verificadas manualmente no MySQL.
