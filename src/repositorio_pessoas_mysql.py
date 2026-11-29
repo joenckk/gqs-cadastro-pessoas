@@ -28,10 +28,14 @@ class RepositorioPessoasMySQL(RepositorioPessoas):
     def _executar(self, sql, parametros=()):
         """Executa uma operacao de escrita."""
         with self._conectar() as conexao:
-            with conexao.cursor() as cursor:
-                cursor.execute(sql, parametros)
-                conexao.commit()
-                return cursor.rowcount
+            try:
+                with conexao.cursor() as cursor:
+                    cursor.execute(sql, parametros)
+                    conexao.commit()
+                    return cursor.rowcount
+            except mysql.connector.Error:
+                conexao.rollback()
+                raise
 
     def _consultar(self, sql, parametros=()):
         """Executa uma consulta ao banco."""
